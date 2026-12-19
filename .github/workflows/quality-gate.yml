@@ -1,0 +1,43 @@
+# The Guild's shared Quality Gate, check only. Same checks as the main EdgeCaseWrangler site.
+#
+# How it works: each push to main, and each pull request, starts this on a fresh GitHub
+# computer. It runs tests/quality-gate.mjs. If it finds a placeholder, a missing file, an
+# outside request or a private name, it exits with code 1 and the run turns red.
+#
+# It only checks; it never publishes. This repo is private for now. When it goes public,
+# a publish job (like the one in team-a11y-crash-course) can be added after the check.
+#
+# Why each action is pinned to a long commit ID and not just "v7": a tag can be moved to
+# different code later. A commit ID can't, so nobody can swap what runs here without a
+# visible change to this file. The comment beside each one says which release it is.
+#
+# (Optional) Settings > Secrets and variables > Actions > New repository secret named
+# PRIVATE_NAMES turns on the automatic client-name check.
+
+name: Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # adds a "Run workflow" button on the Actions tab
+
+# Least privilege: this workflow can read the code and nothing else.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # the check never pushes, so don't keep a token around
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Run the Quality Gate
+        run: node tests/quality-gate.mjs
+        env:
+          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
