@@ -244,6 +244,11 @@ button.chip{cursor:pointer;border-color:var(--line-2)}
 /* ---------- forge dialog ---------- */
 dialog{border:1px solid var(--line-2);border-radius:18px;background:var(--surface);color:var(--ink);padding:0;width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
 dialog::backdrop{background:rgb(12 8 26 / .6)}
+/* Round corners on every pop-up: the dialog is the rounded box and trims what's inside it (overflow:hidden), and only its one inner wrapper scrolls.
+   When one element is both the rounded box AND the thing that scrolls, browsers can paint its scroll strip square over the curved corners,
+   so the white inside looks square while the outline is round. [open] matters: a closed dialog has to keep the browser's display:none. */
+dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+dialog>*{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .forge{display:grid;gap:14px;padding:18px 20px}
 .forge-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:760px){.forge-grid{grid-template-columns:minmax(0,1fr)}}
